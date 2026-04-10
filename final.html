@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        *{
+            margin: 0;
+            padding: 0;
+        }
+        html, body
+        {
+            height: 100%;
+        }
+
+        .main-body
+        {
+            width: auto; 
+            height: 200px;
+            border: 1px solid rgba(126, 25, 25, 0.89);
+             background-image: repeating-linear-gradient(to left, rgba(179, 49, 49, 0.877) 3px,rgba(129, 35, 35, 0.932) 40px,rgba(0, 0, 0, 0.247) 20px);
+        }
+        .nav-container
+        {
+            width: auto;
+            display:flex;
+            justify-content: space-between;
+            background-color: rgb(34, 177, 165);
+            border:1px;
+            border-color: beige;
+            font-size: 1.3rem;
+            padding: 4px 20px 4px 20px;
+            box-sizing: border-box; 
+            z-index: 999;
+            
+        }
+        .logo
+        {
+            margin-left:0px;
+        }
+        a{
+        text-decoration: none;  
+        color:rgb(255,255,255);
+        }
+        .graph-section
+        {
+            height: 200px;
+            border: 5px solid brown;
+            border-radius: 6px;
+        }
+
+.chatbox-container{
+            position: fixed;
+            right: 5px;
+            bottom: 10px;
+            width: 27%;
+            height: 54%;
+            box-sizing: border-box;
+            border: 2px;
+            border-radius: 10px;
+            border-color: rgb(170, 46, 27);
+            padding: 2px 5px 8px;
+            display: flex;
+            flex-direction: column;
+            
+        }
+        .response-container
+        {
+             background-image: linear-gradient(45deg , rgb(102, 77, 103), rgba(108, 69, 108, 0.475), rgb(147, 35, 113));
+             flex: 1 0;
+        }
+        .message-container
+        {
+            display: flex;
+            width: inherit;
+            height: fit-content;
+        }
+
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-container">
+            <img src="html img.png" alt="logo">
+            <div class="home">
+                <a href="">Home</a>
+            </div>
+            <div class="about">
+                <a href="">About</a>
+            </div>
+            <div class="login">
+                <a href="">login</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class = "main-body">
+            <div class="chatbox-container">
+            <div class="response-container" id = "chat">
+            </div>
+            <div class="message-container">
+                <input type="text" id = "input-box" placeholder = "Type your message..." onKeypress = "if(event.key == 'Enter') sendMessage()">
+                <button class="sendbtn"  onclick = "sendMessage()">Send</button>
+            </div>
+        </div>
+
+        </div>
+    </main>
+    <script>
+        function sendMessage(){
+            const input = document.getElementById('input-box');
+            const chat = document.getElementById('chat');
+            const message = input.value.trim();
+
+            if (!message) return;
+
+            //show user message
+            chat.innerHTML += '<div class = "user">You: '+message+'<br>'+'</div>'
+            input.value = '';
+            fetch('/chat',{
+                method: 'POST',
+                headers: {'Content-Type':'application/json'},
+                body: JSON.stringify({message: message})
+            })
+            .then(response => response.json())
+            .then(data => {
+                chat.innerHTML += '<div class = "bot">'+ data.response  +'</div>'
+                chat.scrollTop = chat.scrollHeight;
+            });
+        }
+    </script>
+</body>
+</html>
